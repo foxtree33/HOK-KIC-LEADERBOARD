@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOK KIC CARNIVAL — REFLEX CHALLENGE | Live Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { display: ['Montserrat', 'sans-serif'], sans: ['Poppins', 'sans-serif'] },
+          colors: {
+            wf: {
+              bg: 'var(--color-bg)',
+              surface: 'var(--color-surface)',
+              muted: 'var(--color-surface-muted)',
+              border: 'var(--color-border)',
+              accent: 'var(--color-accent)',
+              accentText: 'var(--color-accent-contrast)',
+              text: 'var(--color-text)',
+              textMuted: 'var(--color-text-muted)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- =================================================================== -->
+  <!-- VISUAL SKINNING CONFIG: Ganti variabel di bawah saat KV final siap  -->
+  <!-- =================================================================== -->
+  <style>
+    :root {
+      /* 1. Background KV Statis (ganti 'none' -> url('bg-desktop.webp') / url('bg-mobile.webp')) */
+      --bg-desktop-img: none;
+      --bg-mobile-img: none;
+
+      /* 2. Palet Warna Resmi Klien (ganti kode HEX sesuai brand guideline) */
+      --color-bg: #f1f5f9;
+      --color-surface: #ffffff;
+      --color-surface-muted: #f8fafc;
+      --color-border: #cbd5e1;
+      --color-accent: #0f172a;
+      --color-accent-contrast: #ffffff;
+      --color-text: #0f172a;
+      --color-text-muted: #475569;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      background-image: var(--bg-mobile-img);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--color-text);
+    }
+
+    body.display-mode {
+      background-image: var(--bg-desktop-img);
+    }
+  </style>
+</head>
+<body id="app-body" class="font-sans antialiased min-h-screen overflow-x-hidden">
+
+  <!-- VIEW A: MOBILE / VISITOR VIEW (Default '/') -->
+  <main id="view-mobile" class="w-full max-w-xl mx-auto px-4 py-6 sm:py-8">
+    <header class="rounded-2xl bg-wf-surface border border-wf-border p-5 mb-5 text-center shadow-sm">
+      <div id="mobile-logo-slot" class="mx-auto mb-3.5 flex items-center justify-center w-44 h-14 rounded-xl border-2 border-dashed border-slate-300 bg-wf-muted text-[11px] font-display font-bold tracking-wider uppercase text-slate-400">
+        [ LOGO SLOT — PNG ]
+      </div>
+      <div class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 mb-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+        <span id="mobile-live-pill" class="text-[11px] font-semibold text-emerald-800">Memuat klasemen...</span>
+      </div>
+      <p class="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-wf-textMuted">HOK KIC CARNIVAL</p>
+      <h1 class="mt-0.5 font-display text-2xl sm:text-3xl font-black tracking-tight uppercase text-wf-text">REFLEX CHALLENGE</h1>
+      <p class="mt-1 text-xs text-wf-textMuted">26 Desember 2026 – 10 Januari 2027 • Durasi 60 Detik</p>
+    </header>
+
+    <section class="rounded-2xl bg-wf-surface border border-wf-border p-5 mb-5 shadow-sm">
+      <h2 class="font-display text-xs font-extrabold uppercase tracking-wider text-wf-text">Cek Peringkatmu (UID Lookup)</h2>
+      <p class="mt-1 text-xs text-wf-textMuted">Masukkan UID yang terdaftar di booth untuk mengecek posisi sementara dan jarak poin ke Top 10.</p>
+      <form id="uid-form" class="mt-3.5 flex gap-2">
+        <input id="uid-input" type="text" autocomplete="off" placeholder="Masukkan UID terdaftar" required class="flex-1 min-w-0 rounded-xl bg-wf-muted border border-wf-border focus:border-wf-accent focus:bg-white px-3.5 py-2.5 text-sm text-wf-text placeholder-slate-400 outline-none" />
+        <button type="submit" class="shrink-0 rounded-xl bg-wf-accent hover:opacity-90 text-wf-accentText font-display text-xs sm:text-sm font-extrabold px-5 py-2.5 cursor-pointer">CEK</button>
+      </form>
+      <div id="personal-result" class="hidden mt-4 pt-4 border-t border-dashed border-wf-border"></div>
+    </section>
+
+    <section class="mb-5">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h2 class="font-display text-xs font-extrabold uppercase tracking-wider text-wf-text">Top 10 Leaderboard</h2>
+        <span id="mobile-total-count" class="text-xs font-medium text-wf-textMuted">0 Peserta</span>
+      </div>
+      <div class="rounded-2xl bg-wf-surface border border-wf-border overflow-hidden shadow-sm">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="bg-wf-muted border-b border-wf-border">
+              <th class="py-3 px-4 w-16 font-display text-[11px] font-extrabold uppercase text-wf-textMuted">Rank</th>
+              <th class="py-3 px-3 font-display text-[11px] font-extrabold uppercase text-wf-textMuted">Nickname</th>
+              <th class="py-3 px-4 text-right font-display text-[11px] font-extrabold uppercase text-wf-textMuted">Skor</th>
+            </tr>
+          </thead>
+          <tbody id="mobile-tbody" class="divide-y divide-slate-200">
+            <tr><td colspan="3" class="py-8 text-center text-sm text-wf-textMuted">Memuat klasemen...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-4">
+      <details class="rounded-2xl bg-wf-surface border border-wf-border px-5 py-4 shadow-sm">
+        <summary class="flex items-center justify-between font-display text-xs font-extrabold uppercase tracking-wider text-wf-text cursor-pointer list-none">
+          <span>Aturan Main</span>
+          <span class="text-wf-textMuted font-sans font-semibold text-xs normal-case">Buka / Tutup ▾</span>
+        </summary>
+        <ul class="mt-3 pt-3 border-t border-slate-200 space-y-2 text-xs text-wf-textMuted list-disc pl-4 leading-relaxed">
+          <li><strong class="text-wf-text">Format Permainan:</strong> Setiap peserta bermain <strong>REFLEX CHALLENGE</strong> selama <strong>60 detik</strong>. Peringkat dihitung berdasarkan <strong>Skor Tertinggi (Highest Score)</strong> bilangan bulat.</li>
+          <li><strong class="text-wf-text">Aturan Seri (Tie-Breaker):</strong> Skor sama diurutkan berdasarkan pencetak skor tercepat (timestamp lebih awal).</li>
+          <li><strong class="text-wf-text">Bermain Ulang:</strong> Bebas kembali bermain sepanjang <strong>26 Desember 2026 – 10 Januari 2027</strong> untuk memecahkan rekor pribadi.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <!-- VIEW B: LAPTOP / DESKTOP 16:9 BOOTH DISPLAY MODE (?mode=display) -->
+  <main id="view-display" class="hidden w-full min-h-screen lg:h-screen p-4 lg:p-5 xl:p-7 box-border overflow-y-auto lg:overflow-hidden">
+    <div class="w-full h-full max-w-[1840px] mx-auto flex flex-col lg:flex-row gap-4 xl:gap-6">
+      <section class="w-full lg:w-[36%] h-full flex flex-col justify-between gap-3 xl:gap-4 min-h-0">
+        <div class="rounded-2xl bg-wf-surface border border-wf-border p-4 xl:p-6 shadow-sm">
+          <div id="display-logo-slot" class="mb-3 xl:mb-4 flex items-center justify-center w-full h-14 xl:h-20 rounded-xl border-2 border-dashed border-slate-300 bg-wf-muted font-display text-xs font-bold tracking-wider uppercase text-slate-400">
+            [ LOGO SLOT — PNG ]
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-display text-[11px] xl:text-xs font-bold uppercase tracking-[0.16em] text-wf-textMuted">HOK KIC CARNIVAL</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>LIVE</span>
+          </div>
+          <h1 class="font-display text-2xl xl:text-4xl font-black tracking-tight uppercase text-wf-text leading-tight">REFLEX CHALLENGE</h1>
+          <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] xl:text-xs text-wf-textMuted">
+            <span>26 Des 2026 – 10 Jan 2027</span>
+            <span id="display-last-updated" class="font-semibold text-wf-text">Update: --:--</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-wf-accent text-wf-accentText p-4 xl:p-6 shadow-sm flex-1 flex flex-col justify-center">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center rounded-md bg-white/15 px-2.5 py-1 font-display text-[10px] xl:text-xs font-extrabold uppercase tracking-wider">#1 CURRENT LEADER</span>
+            <span class="text-[11px] xl:text-xs opacity-75 font-medium">60 Detik • Highest Score</span>
+          </div>
+          <div class="mt-3 xl:mt-4 flex items-baseline justify-between gap-3">
+            <div id="display-leader-name" class="font-display text-2xl xl:text-4xl font-black truncate">-</div>
+            <div class="shrink-0 text-right">
+              <span id="display-leader-score" class="font-display text-3xl xl:text-5xl font-black leading-none">0</span>
+              <span class="block text-[10px] xl:text-xs uppercase tracking-wider opacity-75 font-semibold mt-0.5">Poin</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-wf-surface border border-wf-border p-4 xl:p-5 shadow-sm flex items-center gap-4">
+          <div class="shrink-0 w-20 h-20 xl:w-24 xl:h-24 rounded-xl border-2 border-dashed border-slate-300 bg-wf-muted flex flex-col items-center justify-center p-2 text-slate-400">
+            <svg class="w-10 h-10 xl:w-12 xl:h-12 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" />
+            </svg>
+            <span class="text-[9px] font-display font-bold uppercase tracking-wider mt-0.5">QR SLOT</span>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-display text-sm xl:text-base font-extrabold text-wf-text leading-snug">Scan QR di Booth untuk Cek Peringkatmu</h2>
+            <p class="mt-1 text-[11px] xl:text-xs text-wf-textMuted leading-relaxed">Masukkan UID kamu di HP untuk melihat posisi terkini dan selisih poin menuju Top 10.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="w-full lg:w-[64%] h-full rounded-2xl bg-wf-surface border border-wf-border shadow-sm flex flex-col overflow-hidden min-h-0">
+        <div class="shrink-0 px-5 xl:px-7 py-3 xl:py-4 bg-wf-muted border-b border-wf-border flex items-center justify-between">
+          <h2 class="font-display text-sm xl:text-lg font-black uppercase tracking-wider text-wf-text">Top 10 Leaderboard</h2>
+          <div class="flex items-center gap-3 text-xs xl:text-sm font-medium text-wf-textMuted">
+            <span id="display-total-count">0 Peserta Terdaftar</span>
+            <span class="text-slate-300">|</span>
+            <span>Auto-Refresh 60 dtk</span>
+          </div>
+        </div>
+        <div class="shrink-0 grid grid-cols-12 items-center px-5 xl:px-7 py-2 bg-wf-surface border-b border-slate-200 font-display text-[11px] xl:text-xs font-extrabold uppercase tracking-wider text-wf-textMuted">
+          <div class="col-span-2">Rank</div>
+          <div class="col-span-7">Nickname</div>
+          <div class="col-span-3 text-right">Skor Tertinggi</div>
+        </div>
+        <div id="display-rows" class="flex-1 min-h-0 grid grid-rows-10 divide-y divide-slate-200"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ===================================================================
+    // KONFIGURASI PRODUCTION
+    // ===================================================================
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkEWjLrcQra4DGAgIGcpIx1GSiTT2dpyrPqEgAtJJiTDqBgc_ijAF03VDOWGCWv1U_3J9KM1Yptr2/pub?gid=1816131609&single=true&output=csv";
+    const LOGO_URL = ""; // Ganti ke "logo.png" setelah file PNG diunggah ke repo
+    const REFRESH_INTERVAL_MS = 60000;
+
+    const isDisplayMode = new URLSearchParams(window.location.search).get('mode') === 'display';
+    if (isDisplayMode) {
+      document.getElementById('app-body').classList.add('display-mode');
+      document.getElementById('view-mobile').classList.add('hidden');
+      document.getElementById('view-display').classList.remove('hidden');
+    }
+
+    let leaderboardData = [];
+    const esc = s => String(s).replace(/[&<>'"]/g, t => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[t]));
+
+    if (LOGO_URL) {
+      ['mobile-logo-slot', 'display-logo-slot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('border-2', 'border-dashed', 'border-slate-300', 'bg-wf-muted');
+        el.innerHTML = '<img src="' + esc(LOGO_URL) + '" alt="Logo Event" class="max-h-full max-w-full object-contain" />';
+      });
+    }
+
+    function parseCSV(text) {
+      const rows = [], clean = text.replace(/^\uFEFF/, '');
+      let row = [], val = '', inQ = false;
+      for (let i = 0; i < clean.length; i++) {
+        const c = clean[i], n = clean[i + 1];
+        if (inQ) {
+          if (c === '"' && n === '"') { val += '"'; i++; }
+          else if (c === '"') inQ = false;
+          else val += c;
+        } else {
+          if (c === '"') inQ = true;
+          else if (c === ',') { row.push(val.trim()); val = ''; }
+          else if (c === '\n' || (c === '\r' && n === '\n')) {
+            if (c === '\r') i++;
+            row.push(val.trim());
+            if (row.some(x => x !== '')) rows.push(row);
+            row = []; val = '';
+          } else val += c;
+        }
+      }
+      if (val !== '' || row.length > 0) { row.push(val.trim()); if (row.some(x => x !== '')) rows.push(row); }
+      return rows;
+    }
+
+    function mapRows(rows) {
+      if (rows.length <= 1) return [];
+      const arr = rows.slice(1).map((r, i) => ({
+        rank: parseInt(r[0], 10) || (i + 1),
+        uid: (r[1] || '').trim().toUpperCase(),
+        nickname: (r[2] || 'Player').trim(),
+        score: parseInt(r[3], 10) || 0,
+        gapTop10: r[4] !== undefined && r[4] !== '' ? parseInt(r[4], 10) : null
+      })).filter(x => x.uid !== '');
+      const cut = arr.length >= 10 ? arr[9].score : 0;
+      return arr.map((p, i) => ({
+        ...p,
+        rank: p.rank || (i + 1),
+        gapTop10: p.gapTop10 !== null && !Number.isNaN(p.gapTop10) ? p.gapTop10 : (p.rank <= 10 ? 0 : Math.max(1, (cut - p.score) + 1))
+      }));
+    }
+
+    function badgeCls(rank) {
+      if (rank === 1) return 'bg-slate-900 text-white border border-slate-900';
+      if (rank === 2) return 'bg-slate-600 text-white border border-slate-600';
+      if (rank === 3) return 'bg-slate-400 text-slate-950 border border-slate-400';
+      return 'bg-wf-muted text-wf-text border border-wf-border';
+    }
+
+    function renderPersonal(uid) {
+      const el = document.getElementById('personal-result');
+      const clean = uid.trim().toUpperCase();
+      const p = leaderboardData.find(x => x.uid === clean);
+      const top1 = leaderboardData.length ? leaderboardData[0].score : 0;
+      el.classList.remove('hidden');
+      if (!p) {
+        el.innerHTML = '<div class="flex items-center justify-between gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-3"><span class="text-xs text-rose-800">UID <strong>' + esc(clean) + '</strong> belum ditemukan.</span><button type="button" onclick="clearUid()" class="rounded-lg bg-white border border-rose-200 px-2.5 py-1 text-[11px] font-semibold text-rose-800">Hapus</button></div>';
+        return;
+      }
+      const banner = p.rank === 1
+        ? '<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-900">Posisi Aman di Top 10 — <strong>#1 Saat Ini!</strong></div>'
+        : p.rank <= 10
+          ? '<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-900">Posisi Aman di Top 10! Butuh <strong>+' + Math.max(1, (top1 - p.score) + 1) + ' poin</strong> lagi untuk menyalip #1.</div>'
+          : '<div class="rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-950">Butuh <strong>+' + Math.max(1, p.gapTop10 || 1) + ' poin lagi</strong> untuk menembus Top 10!</div>';
+      el.innerHTML = '<div class="flex items-center justify-between gap-2 mb-3"><div><div class="text-[11px] text-wf-textMuted">Halo,</div><div class="font-display text-lg font-extrabold text-wf-text">' + esc(p.nickname) + '</div></div><button type="button" onclick="clearUid()" class="rounded-lg bg-wf-muted border border-wf-border px-3 py-1.5 text-[11px] font-semibold">Ganti UID</button></div><div class="grid grid-cols-2 gap-2.5 mb-3"><div class="rounded-xl bg-wf-muted border border-wf-border p-3"><div class="text-[11px] text-wf-textMuted">Peringkat Saat Ini</div><div class="font-display text-xl font-black">#' + p.rank + ' <span class="text-xs font-semibold text-wf-textMuted">/ ' + leaderboardData.length + '</span></div></div><div class="rounded-xl bg-wf-muted border border-wf-border p-3"><div class="text-[11px] text-wf-textMuted">Skor Tertinggi</div><div class="font-display text-xl font-black">' + p.score + ' <span class="text-xs font-semibold text-wf-textMuted">PTS</span></div></div></div>' + banner;
+    }
+
+    function render(data, isCached) {
+      leaderboardData = data;
+      const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('mobile-live-pill').textContent = isCached ? 'Cache Terakhir • ' + now + ' WIB' : 'Live Update: ' + now + ' WIB';
+      document.getElementById('display-last-updated').textContent = (isCached ? 'Cache • ' : 'Update: ') + now + ' WIB';
+      document.getElementById('mobile-total-count').textContent = data.length + ' Peserta';
+      document.getElementById('display-total-count').textContent = data.length + ' Peserta Terdaftar';
+
+      const top10 = data.slice(0, 10);
+      const savedUid = (localStorage.getItem('hok_reflex_uid') || '').trim().toUpperCase();
+      document.getElementById('mobile-tbody').innerHTML = !top10.length
+        ? '<tr><td colspan="3" class="py-8 text-center text-sm text-wf-textMuted">Belum ada peserta tercatat.</td></tr>'
+        : top10.map(p => '<tr class="' + (p.rank === 1 ? 'bg-slate-100/90' : p.rank <= 3 ? 'bg-slate-50/70' : '') + '"><td class="py-3 px-4"><span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-display text-xs font-extrabold ' + badgeCls(p.rank) + '">' + p.rank + '</span></td><td class="py-3 px-3 font-semibold text-sm truncate max-w-[200px]">' + esc(p.nickname) + (savedUid === p.uid ? '<span class="ml-2 rounded bg-slate-900 px-1.5 py-0.5 font-display text-[9px] font-bold text-white">KAMU</span>' : '') + '</td><td class="py-3 px-4 text-right font-display text-base font-black">' + p.score + '</td></tr>').join('');
+
+      if (savedUid) { document.getElementById('uid-input').value = savedUid; renderPersonal(savedUid); }
+
+      const leader = data[0] || { nickname: 'Belum ada', score: 0 };
+      document.getElementById('display-leader-name').textContent = leader.nickname;
+      document.getElementById('display-leader-score').textContent = leader.score;
+      document.getElementById('display-rows').innerHTML = Array.from({ length: 10 }, (_, idx) => {
+        const p = top10[idx];
+        if (!p) return '<div class="grid grid-cols-12 items-center px-5 xl:px-7 text-slate-300"><div class="col-span-2"><span class="inline-flex items-center justify-center w-7 h-7 xl:w-9 xl:h-9 rounded-lg font-display text-xs border border-dashed border-slate-200">' + (idx + 1) + '</span></div><div class="col-span-7 text-sm italic">Menunggu peserta...</div><div class="col-span-3 text-right font-display font-bold">-</div></div>';
+        return '<div class="grid grid-cols-12 items-center px-5 xl:px-7 ' + (p.rank === 1 ? 'bg-slate-100 font-bold' : p.rank <= 3 ? 'bg-slate-50/80' : 'bg-wf-surface') + '"><div class="col-span-2"><span class="inline-flex items-center justify-center w-7 h-7 xl:w-9 xl:h-9 rounded-lg font-display text-xs xl:text-base font-extrabold ' + badgeCls(p.rank) + '">' + p.rank + '</span></div><div class="col-span-7 pr-3 font-semibold text-sm lg:text-base xl:text-xl truncate">' + esc(p.nickname) + '</div><div class="col-span-3 text-right font-display text-base lg:text-lg xl:text-2xl font-black">' + p.score + '</div></div>';
+      }).join('');
+    }
+
+    function clearUid() { localStorage.removeItem('hok_reflex_uid'); document.getElementById('uid-input').value = ''; document.getElementById('personal-result').classList.add('hidden'); render(leaderboardData, false); }
+    document.getElementById('uid-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = document.getElementById('uid-input').value.trim().toUpperCase();
+      if (!v) return;
+      localStorage.setItem('hok_reflex_uid', v);
+      render(leaderboardData, false);
+    });
+
+    async function load() {
+      if (!CSV_URL || CSV_URL.includes('TEMPEL_LINK')) { document.getElementById('mobile-live-pill').textContent = 'Menunggu CSV_URL'; return; }
+      try {
+        const res = await fetch(CSV_URL + (CSV_URL.includes('?') ? '&' : '?') + '_t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP error');
+        const parsed = mapRows(parseCSV(await res.text()));
+        localStorage.setItem('hok_reflex_cached_rows', JSON.stringify(parsed));
+        render(parsed, false);
+      } catch (e) {
+        const c = localStorage.getItem('hok_reflex_cached_rows');
+        if (c) render(JSON.parse(c), true);
+        else document.getElementById('mobile-live-pill').textContent = 'Koneksi terganggu';
+      }
+    }
+    load();
+    setInterval(load, REFRESH_INTERVAL_MS);
+  </script>
+</body>
+</html>
